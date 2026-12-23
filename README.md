@@ -2,7 +2,7 @@
 
 Personal XMLTV guide builder for TiviMate.
 
-It builds a curated 7-day EPG for:
+It builds a curated 2-day EPG for:
 
 - US premium movie and entertainment channels
 - Canadian entertainment channels
@@ -10,7 +10,7 @@ It builds a curated 7-day EPG for:
 
 ## How it works
 
-A GitHub Actions job runs every 6 hours. It checks out the public-domain `iptv-org/epg` grabber, selects the channels configured in `config/channels.json`, downloads current listings from the configured upstream site definitions, merges them into one XMLTV file, validates the result, compresses it, and commits the current guide to `public/`.
+A GitHub Actions job runs every 4 hours. It checks out the public-domain `iptv-org/epg` grabber, selects the channels configured in `config/channels.json`, downloads current listings from the configured upstream site definitions, merges them into one XMLTV file, validates the result, compresses it, and commits the current guide to `public/`.
 
 No IPTV username, password, Xtream credentials, VPS credentials, or private tokens belong in this repository.
 
@@ -22,13 +22,14 @@ Existing TiviMate URL (kept up to date by the workflow):
 
 Alternative URL: `https://raw.githubusercontent.com/Robync27/personal-epg/main/public/epg.xml.gz`
 
-The workflow checks for updated listings every six hours and also runs when its code or configuration changes. The channel IDs in your playlist must match the XMLTV channel IDs; use TiviMate's manual EPG assignment for channels that do not match automatically. A matching channel name in the configuration does not guarantee that an upstream source provides its schedule.
+The workflow checks for updated listings every four hours and also runs when its code or configuration changes. The channel IDs in your playlist must match the XMLTV channel IDs; use TiviMate's manual EPG assignment for channels that do not match automatically. A matching channel name in the configuration does not guarantee that an upstream source provides its schedule.
 
 ## Files
 
 - `config/channels.json` — channel groups and matching rules
 - `scripts/select_channels.py` — builds small custom channel lists from upstream definitions
 - `scripts/merge_xmltv.py` — merges regional XMLTV outputs and removes duplicates
+- UK Sky Cinema coverage is sourced from MyTelly and checked before publication; TV24 is excluded because its latest scrape returned HTTP 403 / zero listings.
 - `.github/workflows/update-epg.yml` — automatic six-hour update
 - `public/epg.xml` — generated guide
 - `public/epg.xml.gz` — compressed generated guide
