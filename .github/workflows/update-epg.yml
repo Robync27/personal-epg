@@ -8,7 +8,7 @@ on:
       - 'scripts/**'
       - '.github/workflows/update-epg.yml'
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 */4 * * *'
 
 permissions:
   contents: write
@@ -80,7 +80,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p ../work/supplemental
-          for source in tvpassport tvguide directv tvinsider tvhebdo mytelly tv24 freeview; do
+          for source in tvpassport tvguide directv tvinsider tvhebdo mytelly freeview; do
             echo "Supplemental EPG: $source"
             if npm run grab -- --channels="../work/channels/$source.channels.xml" --output="../work/supplemental/$source.xml" --days=2 --maxConnections=5; then
               echo "$source: completed"
@@ -89,6 +89,49 @@ jobs:
               rm -f "../work/supplemental/$source.xml"
             fi
           done
+
+      - name: Verify UK Sky Cinema source coverage
+        run: |
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+
+          path = Path("work/supplemental/mytelly.xml")
+          if not path.is_file() or path.stat().st_size == 0:
+              raise SystemExit("MyTelly UK guide is missing; refusing to publish without Sky fallback data")
+
+          required = {
+              "SkyCinemaPremiere.uk@HD",
+              "SkyCinemaDrama.uk@HD",
+              "SkyCinemaAction.uk@HD",
+              "SkyCinemaComedy.uk@HD",
+              "SkyCinemaFamily.uk@HD",
+              "SkyCinemaThriller.uk@HD",
+          }
+          root = ET.parse(path).getroot()
+          declared = {ch.get("id") for ch in root.findall("channel")}
+          now = datetime.now(timezone.utc)
+          counts = {cid: 0 for cid in required}
+          for item in root.findall("programme"):
+              cid = item.get("channel", "")
+              if cid not in counts:
+                  continue
+              try:
+                  start = datetime.strptime(item.get("start", ""), "%Y%m%d%H%M%S %z").astimezone(timezone.utc)
+                  stop = datetime.strptime(item.get("stop", ""), "%Y%m%d%H%M%S %z").astimezone(timezone.utc)
+              except ValueError:
+                  continue
+              if stop > now and start < now + timedelta(hours=48) and (item.findtext("title") or "").strip():
+                  counts[cid] += 1
+
+          missing = sorted(cid for cid in required if cid not in declared or counts[cid] == 0)
+          for cid in sorted(required):
+              print(f"{cid}: {counts[cid]} upcoming programmes")
+          if missing:
+              raise SystemExit("MyTelly UK Sky coverage incomplete; refusing publication: " + ", ".join(missing))
+          PY
 
       - name: Build and validate unified XMLTV v2
         run: |
@@ -105,7 +148,6 @@ jobs:
             work/supplemental/tvinsider.xml \
             work/supplemental/tvhebdo.xml \
             work/supplemental/mytelly.xml \
-            work/supplemental/tv24.xml \
             work/supplemental/freeview.xml
           cp public/epg.xml.gz Canada_EPG.xml.gz
 
