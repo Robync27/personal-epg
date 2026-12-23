@@ -389,33 +389,6 @@
       "optional": true
     },
     {
-      "name": "tv24",
-      "upstream": "sites/tv24.co.uk/tv24.co.uk.channels.xml",
-      "patterns": [
-        "Sky Cinema",
-        "Sky Atlantic",
-        "Sky Showcase",
-        "Sky Max",
-        "Sky Witness",
-        "Sky Comedy",
-        "Sky Crime",
-        "Sky Arts",
-        "BBC",
-        "ITV",
-        "Channel 4",
-        "Channel 5",
-        "E4",
-        "Dave",
-        "Gold",
-        "Alibi",
-        "Film4",
-        "More4",
-        "W"
-      ],
-      "max_channels": 120,
-      "optional": true
-    },
-    {
       "name": "freeview",
       "upstream": "sites/freeview.co.uk/freeview.co.uk.channels.xml",
       "patterns": [
