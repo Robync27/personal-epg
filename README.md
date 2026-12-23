@@ -30,7 +30,7 @@ The workflow checks for updated listings every four hours and also runs when its
 - `scripts/select_channels.py` — builds small custom channel lists from upstream definitions
 - `scripts/merge_xmltv.py` — merges regional XMLTV outputs and removes duplicates
 - UK Sky Cinema coverage is sourced from MyTelly and checked before publication; TV24 is excluded because its latest scrape returned HTTP 403 / zero listings.
-- `.github/workflows/update-epg.yml` — automatic six-hour update
+- `.github/workflows/update-epg.yml` — automatic four-hour update
 - `public/epg.xml` — generated guide
 - `public/epg.xml.gz` — compressed generated guide
 - `Canada_EPG.xml.gz` — compatibility copy for the existing TiviMate URL
