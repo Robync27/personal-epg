@@ -414,6 +414,15 @@
       ],
       "max_channels": 120,
       "optional": true
+    },
+    {
+      "name": "epgshare_uk",
+      "upstream": "sites/epgshare01.online/epgshare01.online_UK1.channels.xml",
+      "patterns": [
+        "Sky"
+      ],
+      "max_channels": 80,
+      "optional": true
     }
   ]
 }
