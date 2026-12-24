@@ -349,6 +349,48 @@
       "source_ids": [
         "StarzKidsFamily.us@East"
       ]
+    },
+    "SkyArts.uk@HD": {
+      "label": "Sky Arts HD",
+      "source_ids": [
+        "UK1#Sky.Arts.HD.uk"
+      ]
+    },
+    "SkyAtlantic.uk@HD": {
+      "label": "Sky Atlantic HD",
+      "source_ids": [
+        "UK1#Sky.Atlantic.HD.uk"
+      ]
+    },
+    "SkyComedy.uk@HD": {
+      "label": "Sky Comedy HD",
+      "source_ids": [
+        "UK1#Sky.Comedy.HD.uk"
+      ]
+    },
+    "SkyCrime.uk@HD": {
+      "label": "Sky Crime HD",
+      "source_ids": [
+        "UK1#Sky.Crime.HD.uk"
+      ]
+    },
+    "SkyMax.uk@HD": {
+      "label": "Sky Max HD",
+      "source_ids": [
+        "UK1#Sky.Max.HD.uk"
+      ]
+    },
+    "SkyShowcase.uk@HD": {
+      "label": "Sky Showcase",
+      "source_ids": [
+        "UK1#Sky.Showcase.uk"
+      ]
+    },
+    "SkyWitness.uk@HD": {
+      "label": "Sky Witness HD",
+      "source_ids": [
+        "UK1#Sky.Witness.HD.uk"
+      ]
     }
   }
 }
