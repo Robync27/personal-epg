@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Create a review-only Xtream-to-XMLTV matching report.
 
-This tool never edits XMLTV, playlists, alias configuration, or production outputs.
-Exact EPG ID matches are distinguished from suggestions; name matches require review.
+Understands both repository alias schemas:
+- verified_aliases.json: provider/source ID -> canonical XMLTV ID
+- provider_channel_aliases.json: canonical XMLTV ID -> alternate source IDs
+All inferred/configured mappings remain review-only; this tool never edits the guide.
 """
 import argparse
 import csv
@@ -56,11 +58,29 @@ def read_provider_csv(path):
         return list(reader)
 
 
-def analyze(provider_rows, channels, names, alias_path=None):
-    aliases = {}
-    if alias_path:
-        data = json.loads(Path(alias_path).read_text(encoding="utf-8"))
+def load_alias_candidates(verified_alias_path=None, provider_alias_path=None):
+    """Return provider/source ID -> set of canonical XMLTV IDs."""
+    candidates = defaultdict(set)
+    if verified_alias_path:
+        data = json.loads(Path(verified_alias_path).read_text(encoding="utf-8"))
         aliases = data.get("aliases", {})
+        for provider_id, xmltv_id in aliases.items():
+            if isinstance(xmltv_id, str) and provider_id and xmltv_id:
+                candidates[provider_id].add(xmltv_id)
+    if provider_alias_path:
+        data = json.loads(Path(provider_alias_path).read_text(encoding="utf-8"))
+        aliases = data.get("aliases", {})
+        for xmltv_id, spec in aliases.items():
+            if not isinstance(spec, dict):
+                continue
+            for provider_id in spec.get("source_ids", []):
+                if isinstance(provider_id, str) and provider_id:
+                    candidates[provider_id].add(xmltv_id)
+    return candidates
+
+
+def analyze(provider_rows, channels, names, alias_path=None, verified_alias_path=None):
+    alias_candidates = load_alias_candidates(verified_alias_path, alias_path)
     stream_counts = defaultdict(int)
     for row in provider_rows:
         sid = (row.get("stream_id") or "").strip()
@@ -85,15 +105,13 @@ def analyze(provider_rows, channels, names, alias_path=None):
             result.update(status="EXACT_ID_MATCH", xmltv_id=epg_id,
                           reason="Provider EPG ID exactly exists in XMLTV.")
         else:
-            configured = aliases.get(epg_id, {}) if epg_id else {}
-            sources = configured.get("source_ids", []) if isinstance(configured, dict) else []
-            available = sorted({sid for sid in sources if sid in channels})
-            if len(available) == 1:
-                result.update(status="REVIEW_CONFIGURED_ALIAS", candidate_ids=";".join(available),
-                              reason="Existing provider alias config points to one available XMLTV ID; review before enabling.")
-            elif len(available) > 1:
-                result.update(status="AMBIGUOUS_CONFIGURED_ALIAS", candidate_ids=";".join(available),
-                              reason="Existing provider alias config has multiple available source IDs.")
+            configured = sorted(alias_candidates.get(epg_id, set()) & set(channels)) if epg_id else []
+            if len(configured) == 1:
+                result.update(status="REVIEW_CONFIGURED_ALIAS", candidate_ids=configured[0],
+                              reason="Repository alias configuration maps this provider ID to one available XMLTV ID; review before enabling.")
+            elif len(configured) > 1:
+                result.update(status="AMBIGUOUS_CONFIGURED_ALIAS", candidate_ids=";".join(configured),
+                              reason="Repository alias configurations map this provider ID to multiple available XMLTV IDs.")
             else:
                 key = norm(name)
                 candidates = sorted(set(names.get(key, []))) if key else []
@@ -139,10 +157,12 @@ def main():
     parser.add_argument("--provider-csv", required=True)
     parser.add_argument("--xmltv", required=True, help="Published XMLTV .xml or .gz file")
     parser.add_argument("--aliases", help="Optional config/provider_channel_aliases.json")
+    parser.add_argument("--verified-aliases", help="Optional config/verified_aliases.json")
     parser.add_argument("--report-csv", default="xtream_epg_match_review.csv")
     parser.add_argument("--summary-json", default="xtream_epg_match_summary.json")
     args = parser.parse_args()
-    rows = analyze(read_provider_csv(args.provider_csv), *read_xmltv(args.xmltv), args.aliases)
+    rows = analyze(read_provider_csv(args.provider_csv), *read_xmltv(args.xmltv),
+                   args.aliases, args.verified_aliases)
     summary = write_report(rows, args.report_csv, args.summary_json)
     print(json.dumps(summary, indent=2))
     print(f"Review CSV: {args.report_csv}")
