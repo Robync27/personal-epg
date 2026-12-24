@@ -6,6 +6,7 @@ on:
     paths:
       - 'config/**'
       - 'scripts/**'
+      - 'tests/**'
       - '.github/workflows/update-epg.yml'
   schedule:
     - cron: '17 */4 * * *'
