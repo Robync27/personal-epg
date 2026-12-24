@@ -75,7 +75,8 @@ class XtreamMatcherTests(unittest.TestCase):
         result = analyze(row, channels, names, provider, verified)[0]
         self.assertEqual(result["status"], "AMBIGUOUS_CONFIGURED_ALIAS")
         self.assertEqual(result["candidate_ids"], "hbo-east;hbo-west")
-\n    def test_ambiguous_name_is_not_auto_matched(self):
+
+    def test_ambiguous_name_is_not_auto_matched(self):
         channels, names = read_xmltv(self.xml)
         names["sports"] = ["sports-a", "sports-b"]
         row = [{"channel_name": "Sports", "epg_channel_id": "", "stream_id": "8"}]
