@@ -80,7 +80,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p ../work/supplemental
-          for source in tvpassport tvguide directv tvinsider tvhebdo mytelly freeview; do
+          for source in tvpassport tvguide directv tvinsider tvhebdo mytelly freeview epgshare_uk; do
             echo "Supplemental EPG: $source"
             if npm run grab -- --channels="../work/channels/$source.channels.xml" --output="../work/supplemental/$source.xml" --days=2 --maxConnections=5; then
               echo "$source: completed"
@@ -148,7 +148,8 @@ jobs:
             work/supplemental/tvinsider.xml \
             work/supplemental/tvhebdo.xml \
             work/supplemental/mytelly.xml \
-            work/supplemental/freeview.xml
+            work/supplemental/freeview.xml \
+            work/supplemental/epgshare_uk.xml
           cp public/epg.xml.gz Canada_EPG.xml.gz
 
       - name: Apply verified provider channel identifiers
