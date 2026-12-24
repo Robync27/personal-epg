@@ -46,14 +46,36 @@ class XtreamMatcherTests(unittest.TestCase):
         channels, names = read_xmltv(self.xml)
         aliases = self.root / "aliases.json"
         aliases.write_text(json.dumps({"aliases": {
-            "provider-hbo": {"label": "HBO East", "source_ids": ["hbo-east", "not-present"]}
+            "hbo-east": {"label": "HBO East", "source_ids": ["provider-hbo", "not-present"]}
         }}), encoding="utf-8")
         row = [{"channel_name": "HBO East", "epg_channel_id": "provider-hbo", "stream_id": "7"}]
         result = analyze(row, channels, names, aliases)[0]
         self.assertEqual(result["status"], "REVIEW_CONFIGURED_ALIAS")
         self.assertEqual(result["candidate_ids"], "hbo-east")
 
-    def test_ambiguous_name_is_not_auto_matched(self):
+
+    def test_verified_alias_schema_maps_provider_id_to_xmltv_id(self):
+        channels, names = read_xmltv(self.xml)
+        aliases = self.root / "verified.json"
+        aliases.write_text(json.dumps({"aliases": {"provider-hbo": "hbo-east"}}), encoding="utf-8")
+        row = [{"channel_name": "HBO East HD", "epg_channel_id": "provider-hbo", "stream_id": "70"}]
+        result = analyze(row, channels, names, verified_alias_path=aliases)[0]
+        self.assertEqual(result["status"], "REVIEW_CONFIGURED_ALIAS")
+        self.assertEqual(result["candidate_ids"], "hbo-east")
+
+    def test_conflicting_alias_sources_are_flagged_ambiguous(self):
+        channels, names = read_xmltv(self.xml)
+        verified = self.root / "verified.json"
+        provider = self.root / "provider.json"
+        verified.write_text(json.dumps({"aliases": {"provider-hbo": "hbo-east"}}), encoding="utf-8")
+        provider.write_text(json.dumps({"aliases": {
+            "hbo-west": {"label": "HBO West", "source_ids": ["provider-hbo"]}
+        }}), encoding="utf-8")
+        row = [{"channel_name": "HBO", "epg_channel_id": "provider-hbo", "stream_id": "71"}]
+        result = analyze(row, channels, names, provider, verified)[0]
+        self.assertEqual(result["status"], "AMBIGUOUS_CONFIGURED_ALIAS")
+        self.assertEqual(result["candidate_ids"], "hbo-east;hbo-west")
+\n    def test_ambiguous_name_is_not_auto_matched(self):
         channels, names = read_xmltv(self.xml)
         names["sports"] = ["sports-a", "sports-b"]
         row = [{"channel_name": "Sports", "epg_channel_id": "", "stream_id": "8"}]
