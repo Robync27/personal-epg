@@ -40,3 +40,41 @@ The workflow checks for updated listings every four hours and also runs when its
 This repository contains software/configuration, not a grant of rights to third-party schedule data. Upstream websites and data providers may have their own terms, copyright, database-right, rate-limit, and redistribution rules. Keep this for personal use unless you have the rights required to redistribute or sell the resulting listings.
 
 The upstream `iptv-org/epg` software is released under The Unlicense. Its source-site adapters can change when providers change their websites or APIs.
+
+## Xtream Codes automatic EPG matching
+
+The guide build already applies the reviewed mappings in
+`config/provider_channel_aliases.json`. For each listed provider EPG ID
+(`source_ids`), the build adds a corresponding XMLTV channel ID and copies
+the schedule from the explicitly reviewed canonical channel. This is what lets
+TiviMate match those channels by ID instead of requiring manual assignment.
+
+The review-only matcher is available at `scripts/match_xtream_epg.py`. It
+compares a credential-free provider inventory export with the published guide
+and reports exact matches, configured aliases, ambiguous candidates, and
+unmatched channels. It never edits the guide or makes automatic mapping
+decisions.
+
+Example local command (run from the repository root):
+
+```bash
+python3 scripts/match_xtream_epg.py \
+  --provider-csv IPTV_Channel_IDs_Only.csv \
+  --xmltv public/epg.xml \
+  --aliases config/provider_channel_aliases.json \
+  --verified-aliases config/verified_aliases.json \
+  --report-csv xtream_epg_match_review.csv \
+  --summary-json xtream_epg_match_summary.json
+```
+
+The PowerShell exporter `Export-IPTV-Channel-IDs-Fixed.ps1` retrieves channel
+metadata locally and writes only channel name, provider EPG ID, and stream ID.
+Do not commit the exported CSV, credentials, playlist URLs, or stream URLs to
+this public repository. Provider credentials should only be entered into the
+exporter on the user's own computer.
+
+A configured alias is only safe when it represents the same service and
+regional feed. In particular, East/West, HD/SD, and regional variants must not
+be merged merely because their names are similar. Review the report before
+adding any new mapping. The workflow continues to protect the live guide with
+the existing regression and release checks.
