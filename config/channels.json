@@ -434,6 +434,15 @@
       ],
       "max_channels": 80,
       "optional": true
+    },
+    {
+      "name": "epgshare_us",
+      "upstream": "sites/epgshare01.online/epgshare01.online_US1.channels.xml",
+      "patterns": [
+        "FilmRise True Crime"
+      ],
+      "max_channels": 10,
+      "optional": true
     }
   ]
 }
