@@ -436,12 +436,12 @@
       "optional": true
     },
     {
-      "name": "epgshare_us",
-      "upstream": "sites/epgshare01.online/epgshare01.online_US1.channels.xml",
+      "name": "plex_us",
+      "upstream": "sites/plex.tv/plex.tv_us.channels.xml",
       "patterns": [
         "FilmRise True Crime"
       ],
-      "max_channels": 10,
+      "max_channels": 5,
       "optional": true
     }
   ]
