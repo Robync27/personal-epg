@@ -165,6 +165,9 @@ jobs:
       - name: Level 3 release gate
         run: python3 scripts/validate_release.py public/epg.xml work/baseline/epg.xml public/epg.xml.gz
 
+      - name: Audit FilmRise and Hollywood Suite programme coverage
+        run: python3 scripts/audit_filmrise_hollywood_suite.py public/epg.xml
+
       - name: Publish updated guide
         shell: bash
         run: |
