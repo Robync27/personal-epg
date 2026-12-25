@@ -5,6 +5,7 @@
       "name": "us",
       "upstream": "sites/ontvtonight.com/ontvtonight.com_us.channels.xml",
       "patterns": [
+        "FilmRise",
         "HBO",
         "Cinemax",
         "Showtime",
@@ -56,6 +57,7 @@
       "name": "ca",
       "upstream": "sites/ontvtonight.com/ontvtonight.com_ca.channels.xml",
       "patterns": [
+        "Hollywood Suite",
         "CBC",
         "CTV",
         "Global",
@@ -120,6 +122,8 @@
       "name": "tvpassport",
       "upstream": "sites/tvpassport.com/tvpassport.com.channels.xml",
       "patterns": [
+        "FilmRise",
+        "Hollywood Suite",
         "MoreMAX",
         "5.?Star.?MAX",
         "Action.?MAX",
@@ -177,6 +181,8 @@
       "name": "tvguide",
       "upstream": "sites/tvguide.com/tvguide.com.channels.xml",
       "patterns": [
+        "FilmRise",
+        "Hollywood Suite",
         "MoreMAX",
         "5.?Star.?MAX",
         "Action.?MAX",
@@ -229,6 +235,7 @@
       "name": "directv",
       "upstream": "sites/directv.com/directv.com.channels.xml",
       "patterns": [
+        "FilmRise",
         "MoreMAX",
         "5.?Star.?MAX",
         "Action.?MAX",
@@ -281,6 +288,7 @@
       "name": "tvinsider",
       "upstream": "sites/tvinsider.com/tvinsider.com.channels.xml",
       "patterns": [
+        "FilmRise",
         "MoreMAX",
         "5.?Star.?MAX",
         "Action.?MAX",
@@ -333,6 +341,7 @@
       "name": "tvhebdo",
       "upstream": "sites/tvhebdo.com/tvhebdo.com.channels.xml",
       "patterns": [
+        "Hollywood Suite",
         "Crave",
         "Super Channel",
         "MovieTime",
