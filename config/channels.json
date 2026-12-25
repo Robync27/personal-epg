@@ -57,6 +57,7 @@
       "name": "ca",
       "upstream": "sites/ontvtonight.com/ontvtonight.com_ca.channels.xml",
       "patterns": [
+        "FilmRise",
         "Hollywood Suite",
         "CBC",
         "CTV",
@@ -341,6 +342,7 @@
       "name": "tvhebdo",
       "upstream": "sites/tvhebdo.com/tvhebdo.com.channels.xml",
       "patterns": [
+        "FilmRise",
         "Hollywood Suite",
         "Crave",
         "Super Channel",
